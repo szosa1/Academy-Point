@@ -3,7 +3,7 @@ import { deleteCourseGroupWorkflow } from "../../../../workflows/course-group/de
 import { updateCourseGroupWorkflow } from "../../../../workflows/course-group/update-course-group";
 import { PutAdminUpdateCourseGroup } from "../validators";
 import z from "zod";
-import { removeStudentsFromGroupWorkflow } from "workflows/student/delete-student";
+import { removeStudentsFromGroupWorkflow } from "../../../../workflows/student/delete-student";
 
 type PutAdminUpdateCourseGroup = z.infer<typeof PutAdminUpdateCourseGroup>;
 
