@@ -15,94 +15,143 @@
   </a>
 </p>
 
-<h2 align="center">
-  Prebaked medusajs 2.0 monorepo
-</h2>
 <h4 align="center">
-  Backend + Storefront + postgres + redis + MinIO + MeiliSearch
+  Backend + Storefront + postgres + redis + MinIO
 </h4>
-<p align="center">
-Combine Medusa's modules for your commerce backend with the newest Next.js 14 features for a performant storefront.</p>
-
-<h2 align="center">
-  Need help?<br>
-  <a href="https://funkyton.com/medusajs-2-0-is-finally-here/">Step by step deploy guide, and video instructions</a>
-</h2>
-
-<h3 align="center">
-  NEW! Looking for medusa B2B? <br>
-  <a href="https://github.com/rpuls/medusa-b2b-for-railway/">Checkout the new B2B quickstart for Railway repository</a>
-</h3>
 
 
+# Academy Point – MedusaJS Extension
 
-## About this boilerplate
-This boilerplate is a monorepo consisting of the officially released MedusaJS 2.0 backend and storefront application. It is a pre-configured, ready-to-deploy solution, modified for seamless deployment on [railway.app](https://railway.app?referralCode=-Yg50p).
+Custom extension for **MedusaJS** developed for **szkolaorlow.pl** to streamline the enrollment and payment management process for educational courses.
 
-Updated: to `version 2.12.1` 🥳
+---
 
-## Deploy with no manual setup in minutes
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/gkU-27?referralCode=-Yg50p)
+# Overview
 
+Academy Point is a backend system built on top of **MedusaJS** designed to automate and simplify the process of managing course enrollments for students.
 
-## Preconfigured 3rd party integrations
+Previously, the client handled registrations via **email and phone**, and stored enrollment data in **Excel spreadsheets**. Processing these records required significant manual work and made it difficult to track customer history, manage recurring services, and collect payments efficiently.
 
-- MinIO file storage: Replaces local file storage with MinIO cloud storage, automatically creating a 'medusa-media' bucket for your media files. [README](backend/src/modules/minio-file/README.md)
-- Resend email integration [Watch setup video](https://youtu.be/pbdZm26YDpE?si=LQTHWeZMLD4w3Ahw) - special thanks to [aleciavogel](https://github.com/aleciavogel) for Resend notification service, and react-email implementation! [README](backend/src/modules/email-notifications/README.md)
-- Stripe payment service: [Watch setup video](https://youtu.be/dcSOpIzc1Og)
-- Meilisearch integration by [Rokmohar](https://github.com/rokmohar/medusa-plugin-meilisearch): Adds powerful product search capabilities to your store. When deployed on Railway using the template, MeiliSearch is automatically configured. (For non-railway'ers: [Watch setup video](https://youtu.be/hrXcc5MjApI))
+The goal of this project was to create a system that:
 
-# local setup
+- centralizes customer and order data
+- automates payment collection
+- simplifies order management
+- enables tracking of student enrollments and services
 
-## Backend
-Video instructions: https://youtu.be/PPxenu7IjGM
+The system allows staff to create and manage orders for families enrolling children in courses or tutoring sessions, while customers receive email notifications and can **pay for their orders online**.
 
-- `cd backend/`
-- `pnpm install` or `npm i`
-- Rename `.env.template` ->  `.env`
-- To connect to your online database from your local machine, copy the `DATABASE_URL` value auto-generated on Railway and add it to your `.env` file.
-  - If connecting to a new database, for example a local one, run `pnpm ib` or `npm run ib` to seed the database.
-- `pnpm dev` or `npm run dev`
+---
 
-### requirements
-- **postgres database** (Automatic setup when using the Railway template)
-- **redis** (Automatic setup when using the Railway template) - fallback to simulated redis.
-- **MinIO storage** (Automatic setup when using the Railway template) - fallback to local storage.
-- **Meilisearch** (Automatic setup when using the Railway template)
+# Business Context
 
-### commands
+The client runs an educational institution offering:
 
-`cd backend/`
-`npm run ib` or `pnpm ib` will initialize the backend by running migrations and seed the database with required system data.
-`npm run dev` or `pnpm dev` will start the backend (and admin dashboard frontend on `localhost:9000/app`) in development mode.
-`pnpm build && pnpm start` will compile the project and run from compiled source. This can be useful for reproducing issues on your cloud instance.
+- group courses
+- tutoring sessions
+- recurring educational services
 
-## Storefront
-Video instructions: https://youtu.be/PPxenu7IjGM
+Each family may enroll multiple children into different courses. The system must support managing **families, students, and course enrollments** while maintaining full visibility into **orders, payments, and service fulfillment**.
 
-- `cd storefront/
-- Install dependencies `npm i` or `pnpm i`
-- Rename `.env.local.template` ->  `.env.local`
+---
 
-### requirements
-- A running backend on port 9000 is required to fetch product data and other information needed to build Next.js pages.
+# Key Features
 
-### commands
-`cd storefront/`
-`npm run dev` or `pnpm dev` will run the storefront on uncompiled code, with hot-reloading as files are saved with changes.
+## 1. Automated Payment Collection
 
-## Useful resources
-- How to setup credit card payment with Stripe payment module: https://youtu.be/dcSOpIzc1Og
-- https://funkyton.com/medusajs-2-0-is-finally-here/#succuessfully-deployed-whats-next
-  
-<p align="center">
-  <a href="https://funkyton.com/">
-    <div style="text-align: center;">
-      A template by,
-      <br>
-      <picture>
-        <img alt="FUNKYTON logo" src="https://res-5.cloudinary.com/hczpmiapo/image/upload/q_auto/v1/ghost-blog-images/funkyton-logo.png" width=200>
-      </picture>
-    </div>
-  </a>
-</p>
+The platform includes a **payment automation system** integrated with:
+
+- Stripe
+- BLIK payments
+
+Customers receive an email containing their order and a payment link. They can complete the payment independently without staff intervention.
+
+Key capabilities:
+
+- automated payment requests
+- payment status tracking
+- integration with Medusa order lifecycle
+- support for online payment methods commonly used in Poland
+
+---
+
+## 2. Family Management
+
+A custom **family management module** was implemented to reflect the real-world structure of the client’s customers.
+
+Features include:
+
+- grouping multiple students under a single family
+- tracking order history for each family
+- creating new orders for existing families
+- scheduling future orders
+- automatic renewal of recurring services
+
+This module simplifies the administrative workflow and ensures that customer relationships are maintained across multiple enrollments.
+
+---
+
+## 3. Course and Student Management
+
+The system introduces domain logic for managing:
+
+- students
+- course groups
+- enrollments
+
+Each student can be assigned to specific course groups, allowing administrators to track whether the services delivered match the **ordered and paid services**.
+
+This enables:
+
+- verification of enrollment vs purchased services
+- monitoring group capacity
+- managing student-course assignments
+- ensuring operational consistency between orders and course participation
+
+---
+
+# System Architecture
+
+The solution is implemented as a **custom extension to MedusaJS**, leveraging its modular architecture to introduce domain-specific functionality.
+
+Core components include:
+
+- custom modules extending Medusa services
+- payment integrations
+- order lifecycle automation
+- domain entities for families, students, and course groups
+
+The backend acts as the operational hub for managing educational services and customer payments.
+
+---
+
+# Benefits
+
+The system delivers several operational improvements:
+
+- reduced manual work previously required for Excel-based workflows
+- centralized management of families, students, and orders
+- automated payment collection
+- improved visibility into customer history
+- reduced administrative overhead
+
+---
+
+# Future Improvements
+
+Potential future development areas include:
+
+- customer self-service portal
+- automated reminders for unpaid orders
+- attendance tracking for course sessions
+- reporting and analytics for enrollment trends
+
+---
+
+# Client
+
+Developed for:
+
+**szkolaorlow.pl**
+
+Educational services provider specializing in courses and tutoring for students.
