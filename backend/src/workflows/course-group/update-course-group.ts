@@ -4,7 +4,7 @@ import {
   createWorkflow,
   StepResponse,
   WorkflowResponse,
-  transform, // <--- Dodaj transform
+  transform,
 } from "@medusajs/framework/workflows-sdk";
 import {
   dismissRemoteLinkStep,
@@ -16,8 +16,8 @@ import AcademyModuleService from "modules/academy/service";
 export type UpdateCourseGroupInput = {
   id: string;
   name?: string;
-  start_date?: Date;
-  end_date?: Date;
+  start_date?: string;
+  end_date?: string;
   course_id?: string;
   teacher_id?: string;
   student_ids?: string[];
@@ -31,8 +31,28 @@ export const updateCourseGroupStep = createStep(
 
     const { id, student_ids, ...data } = input;
 
+    var start_date = undefined;
+    var end_date = undefined;
+
+    if (data.start_date) {
+      start_date = new Date(input.start_date);
+      if (isNaN(start_date.getTime())) {
+        throw new Error("Invalid Date provided");
+      }
+    }
+    if (data.end_date) {
+      end_date = new Date(input.end_date);
+      if (isNaN(end_date.getTime())) {
+        throw new Error("Invalid Date provided");
+      }
+    }
+
     const cleanData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== undefined),
+      Object.entries({
+        ...data,
+        ...(start_date && { start_date: new Date(start_date) }),
+        ...(end_date && { end_date: new Date(end_date) }),
+      }).filter(([_, value]) => value !== undefined),
     );
 
     let courseGroup = null;
@@ -42,14 +62,10 @@ export const updateCourseGroupStep = createStep(
         id: id,
         ...cleanData,
       });
-      courseGroup = JSON.parse(
-        JSON.stringify(updatedGroups[0] || updatedGroups),
-      );
+      courseGroup = updatedGroups[0] || updatedGroups;
     } else {
       courseGroup = await academyModuleService.retrieveCourseGroup(id);
-      courseGroup = JSON.parse(JSON.stringify(courseGroup));
     }
-
     return new StepResponse(courseGroup, courseGroup.id);
   },
 );
@@ -57,8 +73,8 @@ export const updateCourseGroupStep = createStep(
 type UpdateCourseGroupWorkflowInput = {
   id: string;
   name?: string;
-  start_date?: Date;
-  end_date?: Date;
+  start_date?: string;
+  end_date?: string;
   course_id?: string;
   teacher_id?: string;
   student_ids?: string[];
@@ -86,7 +102,6 @@ export const updateCourseGroupWorkflow = createWorkflow(
       return Array.isArray(data.input.student_ids);
     });
 
-    
     if (shouldSyncLinks) {
       dismissRemoteLinkStep({
         [Modules.CUSTOMER]: {
